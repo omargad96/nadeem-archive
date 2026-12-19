@@ -371,7 +371,7 @@ body.dark mark{background:#5c4513;color:#fde68a}
   <div class="wrap">
     <div class="brandrow">
       <div class="mark">أ</div>
-      <div><h1>لوحة الأرشفة</h1><div class="sub">أرشيف قنوات يوتيوب والنشرات البريدية، مأخوذ من ملفات الإكسل في درايف</div></div>
+      <div><h1>لوحة الأرشفة</h1></div>
       <div class="tools">
         <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="ابحث في كل الفيديوهات والنشرات: عنوان، مقدّم، برنامج" autocomplete="off"></label>
         <button class="ib" id="darkBtn" title="الوضع الداكن" aria-label="الوضع الداكن">◐</button>
@@ -381,14 +381,12 @@ body.dark mark{background:#5c4513;color:#fde68a}
       <button role="tab" data-tab="ov" aria-selected="true">نظرة عامة</button>
       <button role="tab" data-tab="yt" aria-selected="false">يوتيوب <span class="c" id="cYt"></span></button>
       <button role="tab" data-tab="nl" aria-selected="false">النشرات البريدية <span class="c" id="cNl"></span></button>
-      <button role="tab" data-tab="src" aria-selected="false">المصادر والملاحظات</button>
     </nav>
   </div>
 </header>
 <div class="sres" id="sres"><div class="box"><div class="in" id="sin"></div></div></div>
 <main class="wrap" id="app" hidden>
 <section class="tab on" id="t-ov">
-  <div class="lede" id="ovLede"></div>
   <div class="grid g4 mt" id="ovKpi"></div>
   <div class="ct" style="margin-top:22px"><h3>قنوات يوتيوب</h3><span class="hint">اضغط على القناة لفتح حلقاتها</span></div>
   <div class="grid g4" id="ovYt"></div>
@@ -399,6 +397,7 @@ body.dark mark{background:#5c4513;color:#fde68a}
 </section>
 <section class="tab" id="t-yt">
  <div id="ytHome">
+  <div class="card"><div class="frow"><span class="fl">بحث</span><div class="inl" style="flex:1"><input id="ytHomeQ" type="search" placeholder="ابحث عن فيديو بالاسم في كل القنوات" autocomplete="off"></div></div></div>
   <div class="card"><div class="ct"><h3>اختر القناة</h3><span class="hint">ثم اختر المجموعة لتفتح فيديوهاتها</span></div><div class="grid g4" id="ytChs"></div></div>
   <div class="card mt"><div class="ct"><h3 id="ytGrH">المجموعات</h3><span class="hint">اضغط على أي مجموعة لفتح فيديوهاتها</span></div><div class="ggrid" id="ytGroups"></div></div>
  </div>
@@ -427,12 +426,6 @@ body.dark mark{background:#5c4513;color:#fde68a}
   <div class="card"><div class="ct"><h3>اختر النشرة</h3><span class="hint">التفاصيل تظهر تحت النشرة التي تختارها</span></div><div class="grid g3" id="nlCmp"></div></div>
   <div id="nlBody" class="mt"></div>
 </section>
-<section class="tab" id="t-src">
-  <div class="grid g2">
-    <div class="card"><div class="ct"><h3>الملفات التي بُنيت منها اللوحة</h3></div><div id="srcList"></div></div>
-    <div class="card"><div class="ct"><h3>ما ليس في الملفات</h3></div><div id="gapList"></div></div>
-  </div>
-</section>
 </main>
 
 <script>
@@ -452,8 +445,10 @@ var NLN={h:'المحصل',t:'ثلث',i:'إشعار'};
 function norm(s){
   return String(s==null?'':s).toLowerCase()
    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
-   .replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+   .replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'')
+   .replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'')
    .replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632})
+   .replace(/[^a-z0-9\u0621-\u063a\u0641-\u064a\s]+/g,' ')
    .replace(/\s+/g,' ').trim();
 }
 var DIA='[\\u064B-\\u0652\\u0670\\u0640]*';
@@ -461,7 +456,7 @@ function tokRe(t){
   var out='';
   for(var i=0;i<t.length;i++){
     var c=t[i],p;
-    if(c==='ا')p='[اأإآٱ]';else if(c==='ه')p='[هة]';else if(c==='ي')p='[يى]';
+    if(c==='ا')p='[اأإآٱ]';else if(c==='ه')p='[هة]';else if(c==='ي')p='[يىئ]';else if(c==='و')p='[وؤ]';
     else p=c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
     out+=p+DIA;
   }
@@ -637,7 +632,6 @@ function dur(m){if(m==null)return '';var h=Math.floor(m/60),mm=Math.round(m%60);
 function renderOv(){
   var tv=sum(VID,function(v){return v.v});
   var top=VID.slice().sort(function(a,b){return b.v-a.v})[0];
-  $('#ovLede').innerHTML='يضم الأرشيف <b class="n">'+fmt(VID.length)+'</b> فيديو من أربع قنوات على يوتيوب بمجموع <b class="n">'+fmt(tv)+'</b> مشاهدة، إضافة إلى نشرات المحصل وثلث وإشعار البريدية. يمكن البحث في كل الفيديوهات من الشريط أعلى الصفحة.';
   var h=DB.nl.h.camp.length;
   $('#ovKpi').innerHTML=kpi('الفيديوهات',fmt(VID.length),'في أربع قنوات')
    +kpi('إجمالي المشاهدات',fmt(tv),'محسوبة من صفوف الفيديوهات')
@@ -809,20 +803,13 @@ function renderNl(k){
 }
 
 /* ---------- sources ---------- */
-function renderSrc(){
-  var f=[['منصت','منصت - الملف النهائي - تحليل البودكاست.xlsx','كل الحلقات'],['المحصل','المحصل - الملف النهائي - تحليل المحتوى.xlsx','كل الفيديوهات'],['نمير','منصة نمير الملف النهائي تحليل القناة.xlsx','كل الحلقات'],['نديم','نديم - الملف النهائي - تحليل القناة.xlsx','كل الفيديوهات'],['نشرة المحصل','Almohassel Mailchimp Data.xlsx','الحملات، ملخص، الجمهور'],['نشرة ثلث','نشرة ثلث - تحليل.xlsx','كل أوراق التحليل'],['نشرة إشعار','نشرة إشعار - تحليل.xlsx','جدول 1 إلى جدول 10']];
-  $('#srcList').innerHTML=f.map(function(x){return '<div class="src"><b>'+x[0]+'</b><span>'+x[1]+' — ورقة: '+x[2]+'</span></div>'}).join('');
-  var pv=VID.filter(function(v){return v.vis==='خاص'}).length;
-  var g=['المجاميع في اللوحة محسوبة من صفوف الفيديوهات في ملفات الإكسل نفسها.','قوائم أعداد ثلث وإشعار المنفردة غير مرفوعة بعد، وخانة رفعها داخل تبويب النشرات.',pv?('عدد '+fmt(pv)+' فيديو بحالة «خاص» ظاهرة بلا رابط عام.'):'','ملف منصت ونمير ونديم يحمل الإعجابات، وملف المحصل يحمل التعليقات بدل الإعجابات.'].filter(Boolean);
-  $('#gapList').innerHTML=g.map(function(x){return '<div class="src"><span>'+x+'</span></div>'}).join('');
-}
 
 /* ---------- start ---------- */
 function start(){
   CH=DB.ch;
   VID=DB.videos.map(function(r){var v={ch:r[0],gr:r[1],t:r[2],p:r[3],vis:r[4],d:r[5],dur:r[6],v:r[7],l:r[8],c:r[9],id:r[10]};v.y=v.d?v.d.slice(0,4):'';v.h=norm(v.t+' '+v.p+' '+v.gr+' '+CH[v.ch]);return v});
   $('#app').hidden=false;
-  buildIndex();updateCounts();renderOv();renderYtHome();renderNlCmp();renderSrc();
+  buildIndex();updateCounts();renderOv();renderYtHome();renderNlCmp();
   if(DB.issues){['thulth','ishaar'].forEach(function(k){if(DB.issues[k])setIssues(k,DB.issues[k])})}
   /* events */
   $$('nav.tabs button').forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
@@ -840,6 +827,7 @@ function start(){
   $('#fYr').onchange=function(){S.yr=this.value;S.n=50;renderYtList()};
   $('#fSo').onchange=function(){S.so=this.value;renderYtList()};
   $('#ytQ').oninput=function(){S.q=this.value;S.n=50;renderYtList()};
+  $('#ytHomeQ').oninput=function(){var v=this.value;if(!v.trim())return;this.value='';openList('','');S.q=v;var y=$('#ytQ');y.value=v;renderYtList();y.focus();y.setSelectionRange(v.length,v.length)};
   $('#ytMore').onclick=function(){S.n+=50;renderYtList()};
   $('#ytReset').onclick=function(){openList(S.ch,S.gr?S.gr.split('|').slice(1).join('|'):'')};
   var tm;$('#q').addEventListener('input',function(){clearTimeout(tm);var v=this.value;tm=setTimeout(function(){SQ.q=v;SQ.n=60;runSearch()},120)});
