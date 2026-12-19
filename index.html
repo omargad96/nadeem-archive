@@ -675,7 +675,7 @@ function renderYtHome(){
    +gs.map(function(g){return '<button class="gcard" data-g="'+esc(g.name)+'"><div class="gn">'+esc(g.name)+'</div><div class="gc n">'+fmt(g.n)+'</div><div class="gs n">'+fmt(g.v)+' مشاهدة</div><div class="gb"><i style="width:'+(g.v/mx*100)+'%;background:'+COL[S.home]+'"></i></div></button>'}).join('');
 }
 function openList(ch,gr){
-  S.ch=ch||'';S.gr=gr?ch+'|'+gr:'';S.pr='';S.yr='';S.vis='';S.q='';S.so='views';S.n=50;$('#ytQ').value='';$('#fSo').value='views';
+  S.ch=ch||'';S.lock=!!ch;S.gr=gr?ch+'|'+gr:'';S.pr='';S.yr='';S.vis='';S.q='';S.so='views';S.n=50;$('#ytQ').value='';$('#fSo').value='views';
   $('#ytHome').hidden=true;$('#ytList').hidden=false;go('yt');renderYtList();
 }
 function opts(sel,items,cur,allLabel){
@@ -684,6 +684,7 @@ function opts(sel,items,cur,allLabel){
 function renderYtList(){
   var sc=scope();
   $('#fCh').innerHTML=['',].concat(CHK).map(function(k){return '<button class="chip'+(S.ch===k?' on':'')+'" data-c="'+k+'">'+(k?CH[k]:'كل القنوات')+'</button>'}).join('');
+  $('#fCh').parentNode.style.display=S.lock?'none':'';
   var gm={};sc.length;VID.filter(function(v){return !S.ch||v.ch===S.ch}).forEach(function(v){var k=v.ch+'|'+v.gr;gm[k]=(gm[k]||0)+1});
   opts($('#fGr'),Object.keys(gm).sort(function(a,b){return gm[b]-gm[a]}).map(function(k){return [k,(S.ch?'':CH[k.split('|')[0]]+' — ')+k.split('|').slice(1).join('|')+' ('+gm[k]+')']}),S.gr,'كل المجموعات');
   var pm={};sc.forEach(function(v){if(v.p&&v.p!=='غير مذكور'&&v.p!=='غير محدد')pm[v.p]=(pm[v.p]||0)+1});
