@@ -641,7 +641,7 @@ function renderOv(){
    +kpi('حملات المحصل البريدية',fmt(h),'من ملف Mailchimp');
   $('#ovYt').innerHTML=CHK.map(function(k){
     var l=VID.filter(function(v){return v.ch===k}),ds=l.map(function(v){return v.d}).filter(Boolean).sort();
-    return '<div class="card oc platcard" style="--pc:'+COL[k]+'" data-ch="'+k+'"><h3 style="margin:0;font-size:18px">'+CH[k]+'</h3><div class="pc-total n" style="font-size:26px;font-weight:700">'+fmt(l.length)+' <small style="font-size:13px;font-weight:500;color:var(--muted)">فيديو</small></div><div class="pc-acc n">'+fmt(sum(l,function(v){return v.v}))+' مشاهدة</div><div class="note n">'+(ds[0]||'')+' ← '+(ds[ds.length-1]||'')+'</div><div class="go">افتح الحلقات ←</div></div>';
+    return '<div class="card oc platcard" style="--pc:'+COL[k]+'" data-ch="'+k+'"><h3 style="margin:0;font-size:18px">'+CH[k]+'</h3><div class="pc-total n" style="font-size:26px;font-weight:700">'+fmt(l.length)+' <small style="font-size:13px;font-weight:500;color:var(--muted)">فيديو</small></div><div class="pc-acc n">'+fmt(Math.round(sum(l,function(v){return v.v})/tv*100))+'٪ من مشاهدات الأرشيف</div><div class="note n">'+(ds[0]||'')+' ← '+(ds[ds.length-1]||'')+'</div><div class="go">افتح الحلقات ←</div></div>';
   }).join('');
   var t=DB.nl.t,i=DB.nl.i,hh=DB.nl.h;
   var hsum={};hh.summary.forEach(function(r){hsum[r[0]]=r[1]});
