@@ -648,7 +648,7 @@ function renderOv(){
   $('#ovNl').innerHTML=
    '<div class="card oc nl" style="--nc:'+COL.h+'" data-nl="h"><h3>المحصل</h3><div class="aud">'+fmt(h)+' حملة</div><div class="pc-total n" style="font-size:24px;font-weight:700;margin-top:6px">'+pct(hsum['متوسط نسبة الفتح (كل الحملات)'])+'</div><div class="note">متوسط الفتح</div><div class="go">افتح التفاصيل ←</div></div>'
   +'<div class="card oc nl" style="--nc:'+COL.t+'" data-nl="t"><h3>ثلث</h3><div class="aud">'+esc((t.kpi[0]||[''])[0])+' '+esc((t.kpi[0]||['',''])[1])+'</div><div class="pc-total n" style="font-size:24px;font-weight:700;margin-top:6px">'+esc((t.kpi[3]||[''])[0])+'</div><div class="note">'+esc((t.kpi[3]||['',''])[1])+'</div><div class="go">افتح التفاصيل ←</div></div>'
-  +'<div class="card oc nl" style="--nc:'+COL.i+'" data-nl="i"><h3>إشعار</h3><div class="aud">'+esc(i.kv[0][1])+' رسالة مرسلة</div><div class="pc-total n" style="font-size:24px;font-weight:700;margin-top:6px">'+pct(i.kv[6][1])+'</div><div class="note">متوسط معدل الفتح</div><div class="go">افتح التفاصيل ←</div></div>';
+  +'<div class="card oc nl" style="--nc:'+COL.i+'" data-nl="i"><h3>إشعار</h3><div class="aud">'+esc(i.kv[0][1])+' رسالة مرسلة</div><div class="pc-total n" style="font-size:24px;font-weight:700;margin-top:6px">'+pct(i.kv[6][1])+'</div><div class="note">متوسط نسبة الفتح</div><div class="go">افتح التفاصيل ←</div></div>';
   $('#ovBars').innerHTML=CHK.map(function(k){
     var gs=grpStats(VID.filter(function(v){return v.ch===k})).slice(0,10);
     return '<div class="card"><div class="ct"><h3>'+CH[k]+' حسب المشاهدات</h3><span class="hint">اضغط على المجموعة لفتح فيديوهاتها</span></div><div class="bars">'+bars(gs.map(function(g){return {n:g.name,v:g.v,s:fmt(g.n)+' فيديو',go:k+'|'+g.name}}),COL[k])+'</div></div>';
@@ -744,7 +744,7 @@ function renderNl(k){
   if(k==='h'){
     var hh=DB.nl.h,hs={};hh.summary.forEach(function(r){hs[r[0]]=r[1]});
     var ad={};hh.aud.forEach(function(r){ad[r[0]]=r[1]});
-    h+='<div class="grid g4">'+kpi('الحملات',fmt(hs['عدد الحملات']),'الفريدة بلا إعادة إرسال: '+fmt(hs['عدد الحملات الفريدة (بدون إعادة الإرسال)']))+kpi('متوسط الفتح',pct(hs['متوسط نسبة الفتح (كل الحملات)']))+kpi('متوسط النقر',pct(hs['متوسط نسبة النقر'],2))+kpi('المشتركون النشطون',fmt(ad['مشتركون نشطون']),'إجمالي جهات الاتصال '+fmt(ad['إجمالي جهات الاتصال']))+'</div>';
+    h+='<div class="grid g4">'+kpi('عدد الأعداد المرسلة',fmt(hs['عدد الحملات']),'منها عددان أُعيد إرسالهما، فالمختلفة '+fmt(hs['عدد الحملات الفريدة (بدون إعادة الإرسال)']))+kpi('متوسط نسبة الفتح',pct(hs['متوسط نسبة الفتح (كل الحملات)']),'من كل ١٠٠ شخص وصلتهم الرسالة، فتحها نحو '+fmt(Math.round(hs['متوسط نسبة الفتح (كل الحملات)']*100)))+kpi('متوسط نسبة النقر',pct(hs['متوسط نسبة النقر'],2),'من كل ١٠٠ شخص وصلتهم الرسالة، ضغط نحو '+pct(hs['متوسط نسبة النقر'],2).replace('%','')+' على رابط فيها')+kpi('عدد المشتركين الآن',fmt(ad['مشتركون نشطون']))+'</div>';
     var ys=[2023,2024,2025,2026].map(function(y){return {y:y,n:hs['عدد الحملات '+y],o:hs['متوسط الفتح '+y]}}).filter(function(x){return x.n!=null});
     h+=card('الفتح حسب السنة','متوسط نسبة الفتح وعدد الحملات','<div class="bars">'+bars(ys.map(function(x){return {n:String(x.y),v:x.o,t:pct(x.o),s:fmt(x.n)+' حملة'}}),COL.h)+'</div>');
     var ci=hh.summary.findIndex(function(r){return r[0]==='التصنيف'});
@@ -768,7 +768,7 @@ function renderNl(k){
   }
   if(k==='t'){
     var t=DB.nl.t;
-    h+='<div class="grid g3">'+t.kpi.map(function(x){return tile(esc(x[1]),'<span class="n">'+esc(x[0])+'</span>')}).join('')+'</div>';
+    h+='<div class="grid g4">'+tile('عدد الأعداد المحلَّلة','<span class="n">'+esc(t.kpi[0][0])+'</span>')+tile('عدد المشتركين الآن','<span class="n">'+esc(t.kpi[2][0])+'</span>')+tile('متوسط نسبة الفتح ٢٠٢٦','<span class="n">'+esc(t.kpi[3][0])+'</span>','من كل ١٠٠ شخص وصلتهم الرسالة، فتحها هذا العدد تقريباً')+tile('متوسط نسبة النقر ٢٠٢٦','<span class="n">'+esc(t.kpi[4][0])+'</span>','من كل ١٠٠ شخص وصلتهم الرسالة، ضغط هذا العدد تقريباً على رابط فيها')+'</div>';
     var q=function(r,c){return r.map(function(x){return {l:x[0].replace(' ','<br>'),v:x[1],t:pct(x[1],c)}})};
     h+=card('متوسط الفتح لكل ربع',null,cols(q(t.qopen,0),{wide:true}));
     h+=card('متوسط النقر لكل ربع',null,cols(q(t.qclick,1),{wide:true}));
@@ -791,7 +791,7 @@ function renderNl(k){
   }
   if(k==='i'){
     var I=DB.nl.i;
-    h+='<div class="grid g3">'+I.kv.map(function(r){var v=r[1];if(typeof v==='number')v=v<1?pct(v,v<0.05?2:1):fmt(v);return tile(esc(r[0]),'<span class="n">'+esc(v)+'</span>')}).join('')+'</div>';
+    h+='<div class="grid g3">'+tile('عدد الرسائل المرسلة','<span class="n">'+esc(fmt(I.kv[0][1]))+'</span>')+tile('متوسط نسبة الفتح','<span class="n">'+esc(pct(I.kv[6][1],1))+'</span>','من كل ١٠٠ شخص وصلتهم الرسالة، فتحها هذا العدد تقريباً')+tile('متوسط نسبة النقر','<span class="n">'+esc(pct(I.kv[8][1],2))+'</span>','من كل ١٠٠ شخص وصلتهم الرسالة، ضغط هذا العدد تقريباً على رابط فيها')+'</div>';
     h+=card('الملخص السنوي',null,table(I.yearly,{pct:[3],pct2:[4,5]}));
     var m=I.monthly;
     h+=card('معدل الفتح الشهري','متوسط الفتح لكل شهر',cols(m.map(function(r){var mm=String(r[0]);return {l:mm.slice(5)+(mm.slice(5)==='01'||r===m[0]?'<br>'+mm.slice(0,4):''),v:r[3],t:Math.round(r[3]*100)}}),{wide:true,c:COL.i}).replace(/var\(--brand\)/g,COL.i));
