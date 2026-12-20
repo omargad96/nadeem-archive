@@ -485,6 +485,19 @@ async function decrypt(v,pw){
   return JSON.parse(new TextDecoder().decode(pt));
 }
 async function boot(){
+  if(sessionStorage.getItem('ul')!=='1'){
+    var g=$('#gate');g.classList.add('on');
+    var sha=async function(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('eshaar:'+t));return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0')}).join('')};
+    var ok=async function(){
+      var pw=$('#gpw').value;if(!pw)return;
+      $('#ger').textContent='';
+      if(await sha(pw)===GATE_HASH){sessionStorage.setItem('ul','1');g.classList.remove('on');boot()}
+      else $('#ger').textContent='كلمة المرور غير صحيحة';
+    };
+    $('#gbtn').onclick=ok;
+    $('#gpw').addEventListener('keydown',function(e){if(e.key==='Enter')ok()});
+    $('#gpw').focus();return;
+  }
   var vault=null;
   try{var r=await fetch('data/vault.json',{cache:'no-store'});if(r.ok){var j=await r.json();if(j&&j.ct)vault=j}}catch(e){}
   if(vault){
@@ -712,6 +725,7 @@ function renderYtList(){
 }
 
 /* ---------- newsletters ---------- */
+var GATE_HASH='78181cc0acde42d98f84d850f51a79348c029564f93f9c4e9a72bbdcf1152367';
 var curNl='';
 function nlStats(k){var L=DB.nl[k].camp||[];if(!L.length)return null;var o=L.filter(function(x){return x[6]!=null}),c=L.filter(function(x){return x[7]!=null});
   var avg=function(a,i){return a.reduce(function(t,x){return t+x[i]},0)/(a.length||1)};
