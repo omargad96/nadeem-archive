@@ -544,6 +544,7 @@ function buildIndex(){
   IDX=[];
   VID.forEach(function(v){IDX.push({k:'v',ch:v.ch,tag:CH[v.ch],title:v.t,sub:v.gr,pr:v.p,d:v.d,dur:v.dur,vis:v.vis,views:v.v,url:v.vis==='خاص'?'':fq(v),h:norm(v.t+' '+v.p+' '+v.gr+' '+CH[v.ch]),tn:norm(v.t)})});
   (DB.nl.h.camp||[]).forEach(function(c){IDX.push({k:'n',ch:'h',nl:'h',tag:'نشرة المحصل',title:c[1],sub:c[2],d:c[0],url:c[8]||'',o:c[6],c:c[7],rec:c[5],h:norm(c[1]+' '+c[2]+' نشره المحصل نشرات'),tn:norm(c[1])})});
+  ['t','i'].forEach(function(nk){(DB.nl[nk].camp||[]).forEach(function(c){IDX.push({k:'n',ch:nk,nl:nk,tag:(nk==='t'?'نشرة ':'مقال ')+NLN[nk],title:c[1],sub:c[2],d:c[0],url:c[7]||'',o:c[5],c:c[6],rec:c[4],h:norm(c[1]+' '+c[2]+' '+NLN[nk]+' نشره نشرات مقالات'),tn:norm(c[1])})})});
   ['thulth','ishaar'].forEach(function(k){var nk=k==='thulth'?'t':'i';(ISS[k]||[]).forEach(function(c){IDX.push({k:'n',ch:nk,nl:nk,tag:'نشرة '+NLN[nk],title:c.t,sub:'',d:c.d,url:c.u,o:c.o,c:c.c,rec:c.rec,h:norm(c.t+' نشره '+NLN[nk]+' نشرات'),tn:norm(c.t)})})});
 }
 function updateCounts(){
@@ -741,6 +742,27 @@ function fillIssues(key){
     t.innerHTML='<table><thead><tr><th>التاريخ</th><th>العنوان</th><th>المستلمون</th><th>الفتح</th><th>النقر</th></tr></thead><tbody>'+l.map(function(x){return '<tr><td class="sm n">'+esc(x.d)+'</td><td>'+(x.u?'<a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+' ↗</a>':esc(x.t))+'</td><td class="n">'+fmt(x.rec)+'</td><td class="n">'+pct(x.o)+'</td><td class="n">'+pct(x.c,2)+'</td></tr>'}).join('')+'</tbody></table>'};
   q.oninput=draw;draw();
 }
+function campCard(k){
+  var L=DB.nl[k].camp||[];if(!L.length)return '';
+  var yrs={};L.forEach(function(x){yrs[x[3]]=1});
+  var isI=k==='i',nm=isI?'مقال':'نشرة';
+  return card(isI?'كل المقالات':'كل النشرات','<span class="n">'+fmt(L.length)+'</span> '+nm,
+  '<div class="frow"><input id="cq'+k+'" type="search" class="sel" style="min-width:220px;flex:1" placeholder="ابحث في العناوين"><select class="sel" id="cy'+k+'"><option value="">كل السنوات</option>'+Object.keys(yrs).sort().reverse().map(function(y){return '<option>'+y+'</option>'}).join('')+'</select><select class="sel" id="cs'+k+'"><option value="d">الأحدث</option><option value="o">الأعلى فتحًا</option><option value="c">الأعلى نقرًا</option></select><span class="count" id="cn'+k+'"></span></div><div class="tbl mt" id="ct'+k+'"></div><button class="more" id="cm'+k+'">اعرض المزيد</button>');
+}
+function fillCamp(k){
+  var L=DB.nl[k].camp||[],q=$('#cq'+k);if(!q)return;
+  var isI=k==='i',nm=isI?'مقال':'نشرة',n=60;
+  var draw=function(){
+    var tk=toks(q.value),y=$('#cy'+k).value,s=$('#cs'+k).value;
+    var l=L.filter(function(x){return (!y||String(x[3])===y)&&tk.every(function(t){return norm(x[1]).indexOf(t)>-1})});
+    l.sort(function(a,b){return s==='o'?(b[5]||0)-(a[5]||0):s==='c'?(b[6]||0)-(a[6]||0):(b[0]||'').localeCompare(a[0]||'')});
+    $('#cn'+k).textContent=fmt(l.length)+' '+nm;
+    $('#ct'+k).innerHTML='<table><thead><tr><th>التاريخ</th><th>العنوان</th>'+(isI?'<th>الإصدار</th>':'')+'<th>'+(isI?'الجمهور':'المستلمون')+'</th><th>الفتح</th><th>النقر</th></tr></thead><tbody>'+l.slice(0,n).map(function(x){return '<tr><td class="sm n">'+esc(x[0])+'</td><td class="t">'+(x[7]?'<a href="'+esc(x[7])+'" target="_blank" rel="noopener">'+hl(x[1],tk)+'</a>':hl(x[1],tk))+'</td>'+(isI?'<td class="sm">'+esc(x[2])+'</td>':'')+'<td class="n">'+(x[4]!=null?fmt(x[4]):'—')+'</td><td class="n">'+(x[5]!=null?pct(x[5]):'—')+'</td><td class="n">'+(x[6]!=null?pct(x[6],2):'—')+'</td></tr>'}).join('')+'</tbody></table>';
+    $('#cm'+k).style.display=l.length>n?'block':'none';
+  };
+  ['cq','cy','cs'].forEach(function(p){$('#'+p+k).oninput=function(){n=60;draw()}});
+  $('#cm'+k).onclick=function(){n+=60;draw()};draw();
+}
 function renderNl(k){
   var el=$('#nlBody'),h='';
   if(k==='h'){
@@ -784,12 +806,12 @@ function renderNl(k){
     h+=card('مراحل قالب النشرة',null,table(t.templates));
     h+=card('أداء المحاور',null,table(t.axes,{pct:[2],pct2:[3]}));
     h+=card('أداء أنواع الإيميلات',null,table(t.types,{pct:[2],pct2:[3]}));
-    h+=slot('thulth')+issuesTable('thulth');
+    h+=(DB.nl.t.camp&&DB.nl.t.camp.length)?campCard('t'):slot('thulth')+issuesTable('thulth');
     el.innerHTML=h;
     var drawT=function(y){$('#tbox').innerHTML=['أعلى','أدنى'].map(function(w){return '<div><div class="subh">'+w+' نقرًا</div><div class="mini">'+t.tops[y].filter(function(r){return r[0]===w}).map(function(r){return '<div class="it"><span>'+esc(r[1])+'</span><span class="d n">'+esc(r[2])+'</span><b class="n">'+pct(r[4],2)+'</b></div>'}).join('')+'</div></div>'}).join('')};
     drawT(yy[yy.length-1]);
     $$('#tyr button').forEach(function(b){b.onclick=function(){$$('#tyr button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');drawT(b.dataset.y)}});
-    fillIssues('thulth');
+    fillIssues('thulth');fillCamp('t');
   }
   if(k==='i'){
     var I=DB.nl.i;
@@ -801,8 +823,8 @@ function renderNl(k){
     h+=card('الموضوعات',null,table(I.topics,{pct:[2,3],pct2:[4]}));
     var lst=function(rows){return '<div class="mini">'+rows.slice(1).map(function(r){return '<div class="it"><span>'+esc(r[0])+'<div class="d">'+esc(r[4]||'')+'</div></span><span class="d n">'+esc(r[1])+'</span><b class="n">'+pct(r[2])+'</b></div>'}).join('')+'</div>'};
     h+='<div class="grid g2 mt"><div class="card"><div class="ct"><h3>الأعلى فتحًا</h3></div>'+lst(I.top_open)+'</div><div class="card"><div class="ct"><h3>الأدنى فتحًا</h3></div>'+lst(I.low_open)+'</div></div>';
-    h+=slot('ishaar')+issuesTable('ishaar');
-    el.innerHTML=h;fillIssues('ishaar');
+    h+=(DB.nl.i.camp&&DB.nl.i.camp.length)?campCard('i'):slot('ishaar')+issuesTable('ishaar');
+    el.innerHTML=h;fillIssues('ishaar');fillCamp('i');
   }
   $$('input[data-slot]',el).forEach(function(inp){inp.onchange=function(){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){setIssues(inp.dataset.slot,String(r.result))};r.readAsText(f,'utf-8')}});
 }
