@@ -752,8 +752,8 @@ function renderYtHome(){
   $('#ySelGr').innerHTML='<option value="">كل المجموعات</option>'+(S.home?Object.keys(gm).sort(function(a,b){return gm[b]-gm[a]}).map(function(k){return '<option value="'+esc(k)+'"'+(S.gr===k?' selected':'')+'>'+esc(k.split('|').slice(1).join('|'))+' ('+gm[k]+')</option>'}).join(''):'<option value="" disabled>اختر القناة أولًا</option>');
   var pm={};vp.forEach(function(v){if(v.p&&v.p!=='غير مذكور'&&v.p!=='غير محدد')pm[v.p]=(pm[v.p]||0)+1});
   $('#ySelPr').innerHTML='<option value="">كل المحاضرين</option>'+Object.keys(pm).sort(function(a,b){return pm[b]-pm[a]||a.localeCompare(b,'ar')}).map(function(k){return '<option value="'+esc(k)+'"'+(S.pr===k?' selected':'')+'>'+esc(k)+' ('+pm[k]+')</option>'}).join('');
-  var np=vp.filter(function(v){return v.vis==='خاص'}).length,ng=vp.length-np;
-  $('#ySelVis').innerHTML='<option value="">عام وخاص ('+vp.length+')</option><option value="عام"'+(S.vis==='عام'?' selected':'')+'>عام ('+ng+')</option><option value="خاص"'+(S.vis==='خاص'?' selected':'')+'>خاص ('+np+')</option>';
+  var vs={};vp.forEach(function(v){if(v.vis)vs[v.vis]=(vs[v.vis]||0)+1});
+  $('#ySelVis').innerHTML='<option value="">عام وخاص</option>'+Object.keys(vs).sort().map(function(k){return '<option value="'+esc(k)+'"'+(S.vis===k?' selected':'')+'>'+esc(k)+' ('+vs[k]+')</option>'}).join('');
   var l=VID.filter(function(v){return v.ch===S.home}),gs=grpStats(l),mx=Math.max.apply(null,gs.map(function(g){return g.v}).concat([1]));
   $('#ytGrH').textContent='مجموعات '+CH[S.home];
   $('#ytGroups').innerHTML='<button class="gcard all" data-g=""><div class="gn">كل فيديوهات '+CH[S.home]+'</div><div class="gc n">'+fmt(l.length)+'</div><div class="gs n">'+fmt(sum(l,function(v){return v.v}))+' مشاهدة</div></button>'
@@ -779,7 +779,7 @@ function renderYtList(){
   var vk=Object.keys(vs);
   $('#fVis').innerHTML=vk.length?[''].concat(vk).map(function(k){return '<button class="chip'+(S.vis===k?' on':'')+'" data-v="'+esc(k)+'">'+(k||'الكل')+(k?' ('+vs[k]+')':'')+'</button>'}).join(''):'<span class="note">لا توجد حالة ظهور في ملف هذه القناة</span>';
   var t=toks(S.q);
-  var l=sc.filter(function(v){return (!S.pr||v.p===S.pr)&&(!S.yr||v.y===S.yr)&&(!S.vis||(S.vis==='عام'?v.vis!=='خاص':v.vis==='خاص'))&&t.every(function(x){return v.h.indexOf(x)>-1})});
+  var l=sc.filter(function(v){return (!S.pr||v.p===S.pr)&&(!S.yr||v.y===S.yr)&&(!S.vis||v.vis===S.vis)&&t.every(function(x){return v.h.indexOf(x)>-1})});
   var so=S.so;
   l.sort(function(a,b){return so==='new'?(b.d||'').localeCompare(a.d||''):so==='old'?(a.d||'9').localeCompare(b.d||'9'):so==='long'?(b.dur||0)-(a.dur||0):(b.v||0)-(a.v||0)});
   var nm=(S.ch?CH[S.ch]:'كل القنوات')+(S.gr?' · '+S.gr.split('|').slice(1).join('|'):'');
