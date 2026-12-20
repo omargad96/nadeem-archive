@@ -399,9 +399,6 @@ body.dark mark{background:#5c4513;color:#fde68a}
   <div class="ct" style="margin-top:22px"><h3>النشرات البريدية</h3><span class="hint">اضغط على النشرة لفتح تفاصيلها</span></div>
   <div class="grid g3" id="ovNl"></div>
   <div id="ovNlInline" class="mt"></div>
-  <div class="ct" style="margin-top:22px"><h3>تطبيق نديم على المنصات</h3><span class="hint">اضغط على المنصة لفتح تفاصيلها</span></div>
-  <div class="grid g2" id="ovApp"></div>
-  <div id="ovAppInline" class="mt"></div>
   <div class="grid g2 mt" id="ovBars"></div>
   <div class="card mt"><div class="ct"><h3>ما نُشر على يوتيوب كل سنة</h3><span class="hint">عدد الفيديوهات حسب تاريخ النشر</span></div><div id="ovYears"></div></div>
 </section>
@@ -518,8 +515,7 @@ async function boot(){
     $('#gpw').addEventListener('keydown',function(e){if(e.key==='Enter')tryIt()});
     $('#gpw').focus();
   }else{
-    try{try{await loadScript('data/napp.js')}catch(e0){}
-      await loadScript('data/db.js').then(function(){return window.NAPP?0:loadScript('data/napp.js').catch(function(){})}).then(function(){DB=window.DB;start();loadPlainIssues();});
+    try{await loadScript('data/db.js');DB=window.DB;start();
       loadPlainIssues();
     }catch(e){document.body.innerHTML='<p style="padding:40px;text-align:center">تعذّر تحميل ملف البيانات data/db.js</p>'}
   }
@@ -654,7 +650,7 @@ function go(tab){
 function dur(m){if(m==null)return '';var h=Math.floor(m/60),mm=Math.round(m%60);return h?h+'س '+mm+'د':mm+' د'}
 
 /* ---------- overview ---------- */
-var OV={ch:'',nl:'',app:''};
+var OV={ch:'',nl:''};
 function renderOv(){
   var tv=sum(VID,function(v){return v.v});
   var h=DB.nl.h.camp.length,tL=DB.nl.t.camp||[],iL=DB.nl.i.camp||[];
@@ -667,7 +663,7 @@ function renderOv(){
    '<div class="card oc nl'+(OV.nl==='h'?' on':'')+'" style="--nc:'+COL.h+'" data-nl="h"><h3>المحصّل</h3><div class="aud">عدد الرسائل <b class="n">'+fmt(h)+'</b></div><div class="pc-total n" style="font-size:24px;font-weight:700;margin-top:6px">'+fmt(nlOpen(DB.nl.h.camp))+'</div><div class="note">مجموع مرات الفتح</div><div class="go">'+(OV.nl==='h'?'إخفاء ←':'افتح ←')+'</div></div>'
   +'<div class="card oc nl'+(OV.nl==='t'?' on':'')+'" style="--nc:'+COL.t+'" data-nl="t"><h3>ثلث</h3><div class="aud">عدد الرسائل <b class="n">'+fmt(tL.length)+'</b></div><div class="pc-total n" style="font-size:24px;font-weight:700;margin-top:6px">'+fmt(nlOpen(tL))+'</div><div class="note">مجموع مرات الفتح</div><div class="go">'+(OV.nl==='t'?'إخفاء ←':'افتح ←')+'</div></div>'
   +'<div class="card oc nl'+(OV.nl==='i'?' on':'')+'" style="--nc:'+COL.i+'" data-nl="i"><h3>إشعار</h3><div class="aud">عدد الرسائل <b class="n">'+fmt(iL.length)+'</b></div><div class="pc-total n" style="font-size:24px;font-weight:700;margin-top:6px">'+fmt(nlOpen(iL))+'</div><div class="note">مجموع مرات الفتح</div><div class="go">'+(OV.nl==='i'?'إخفاء ←':'افتح ←')+'</div></div>';
-  renderOvInline();renderOvApp();
+  renderOvInline();
   $('#ovBars').innerHTML=CHK.map(function(k){
     var gs=grpStats(VID.filter(function(v){return v.ch===k})).slice(0,10);
     return '<div class="card"><div class="ct"><h3>'+CH[k]+' حسب المشاهدات</h3><span class="hint">اضغط على المجموعة لفتح فيديوهاتها</span></div><div class="bars">'+bars(gs.map(function(g){return {n:g.name,v:g.v,s:fmt(g.n)+' فيديو',go:k+'|'+g.name}}),COL[k])+'</div></div>';
@@ -703,42 +699,6 @@ function renderOvInline(){
     $('#oqn').oninput=function(){n=40;draw()};$('#oyn').onchange=function(){n=40;draw()};draw();
     $('#ovNlMore').onclick=function(){openNl(nm)};
   }
-}
-
-/* ---------- app platforms ---------- */
-var MK={ig:['المشاهدات','الوصول','التفاعلات','زيارات الملف','النقرات','المتابعات'],tt:['المشاهدات','الوصول','زيارات الملف','الإعجابات','المشاركات','التعليقات','صافي المتابعات']};
-var ACOL={ig:'#C13584',tt:'#111111'};
-var MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-function renderOvApp(){
-  var N=window.NAPP;if(!N){$('#ovApp').innerHTML='';return}
-  $('#ovApp').innerHTML=Object.keys(N).map(function(k){
-    var a=N[k],tv=sum(a.days,function(d){return d[1]||0}),nf=sum(a.days,function(d){return d[a.keys.length]||0});
-    return '<div class="card oc platcard'+(OV.app===k?' on':'')+'" style="--pc:'+ACOL[k]+'" data-app="'+k+'"><h3 style="margin:0;font-size:18px">'+a.name+' <small style="font-size:12.5px;font-weight:500;color:var(--muted)">'+a.h+'</small></h3><div class="pc-total n" style="font-size:26px;font-weight:700">'+fmt(tv)+' <small style="font-size:13px;font-weight:500;color:var(--muted)">مشاهدة</small></div><div class="pc-acc n">'+fmt(a.followers)+' متابع'+(k==='tt'?' · +'+fmt(nf)+' صافي السنة':(nf?' · +'+fmt(nf)+' متابعة':''))+'</div><div class="go">'+(OV.app===k?'إخفاء التفاصيل ←':'افتح التفاصيل ←')+'</div></div>';
-  }).join('');
-  var el=$('#ovAppInline');if(!OV.app){el.innerHTML='';return}
-  var a=N[OV.app],K=a.keys,total=K.map(function(_,i){return sum(a.days,function(d){return d[i+1]||0})});
-  var h='<div class="grid g4">'+kpi('عدد المشاهدات',fmt(total[0]),a.name+' · ١ يناير – ١٨ ديسمبر ٢٠٢٦')+kpi('الوصول',fmt(total[1]),'الحسابات الفريدة التي وصلها المحتوى');
-  if(OV.app==='ig')h+=kpi('التفاعلات',fmt(total[2]),'تفاعل ÷ وصول '+(total[1]?pct(total[2]/total[1],1):'—'))+kpi('المتابعون الآن',fmt(a.followers),'+'+fmt(total[5])+' متابعة جديدة');
-  else h+=kpi('الإعجابات والتعليقات',fmt(total[3])+' · '+fmt(total[5]),'و'+fmt(total[4])+' مشاركة')+kpi('المتابعون الآن',fmt(a.followers),'+'+fmt(total[6])+' صافي السنة');
-  h+='</div>';
-  var by={};a.days.forEach(function(d){var y=d[0].slice(5,7),o=by[y]||(by[y]=K.map(function(){return 0}));K.forEach(function(_,i){o[i]+=d[i+1]||0})});
-  var yrs=Object.keys(by).sort();
-  h+='<div class="card mt"><div class="ct"><h3>الأداء الشهري</h3><span class="hint">'+a.name+'</span></div><div class="tbl"><table><thead><tr><th>الشهر</th>'+MK[OV.app].map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+yrs.map(function(y){return '<tr><td>'+MON[+y-1]+'</td>'+by[y].map(function(v){return '<td class="n">'+fmt(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div></div>';
-  var mx=Math.max.apply(null,a.days.map(function(d){return d[1]||0}).concat([1]));
-  var top=a.days.slice().sort(function(x,y){return (y[1]||0)-(x[1]||0)}).slice(0,10);
-  h+='<div class="card mt"><div class="ct"><h3>أعلى ١٠ أيام في المشاهدات</h3><span class="hint">اضغط على اليوم لعرضه</span></div><div class="vlist" id="appDays">'+top.map(function(d,i){return '<div class="vr click" data-d="'+d[0]+'"><div class="vi n">'+(i+1)+'</div><div><div class="vt">'+d[0]+'</div><div class="vm"><span class="n">'+fmt(d[2])+'</span> وصول · <span class="n">'+fmt(d[3])+'</span> '+MK[OV.app][2]+'</div></div><div class="vv"><b class="n">'+fmt(d[1])+'</b><span>مشاهدة</span></div></div>'}).join('')+'</div></div>';
-  h+='<div class="card mt"><div class="ct"><h3>جدول الأيام الكامل</h3><span class="hint"><span class="n">'+fmt(a.days.length)+'</span> يوم</span></div><div class="frow"><input id="appQ" type="search" class="sel" style="min-width:220px;flex:1" placeholder="ابحث بالتاريخ مثل 2026-09 أو 2026-09-07"><select class="sel" id="appSo"><option value="new">الأحدث أولًا</option><option value="old">الأقدم أولًا</option><option value="top">الأعلى مشاهدة</option></select><span class="count" id="appCnt"></span></div><div class="tbl mt" id="appTbl"></div><button class="more" id="appMore">اعرض المزيد</button></div>';
-  el.innerHTML=h;
-  var n=40,draw=function(){
-    var q=$('#appQ').value.trim(),so=$('#appSo').value;
-    var l=a.days.filter(function(d){return !q||d[0].indexOf(q)>-1});
-    if(so==='top')l.sort(function(x,y){return (y[1]||0)-(x[1]||0)});else if(so==='old')l.sort(function(x,y){return x[0].localeCompare(y[0])});else l.sort(function(x,y){return y[0].localeCompare(x[0])});
-    $('#appCnt').textContent=fmt(l.length)+' يوم';
-    $('#appTbl').innerHTML='<table><thead><tr><th>التاريخ</th>'+MK[OV.app].map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+l.slice(0,n).map(function(d){return '<tr><td class="sm n">'+d[0]+'</td>'+d.slice(1).map(function(v){return '<td class="n">'+(v==null?'—':fmt(v))+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
-    $('#appMore').style.display=l.length>n?'block':'none';$('#appMore').textContent='اعرض المزيد ('+fmt(l.length-n)+')';
-  };
-  $('#appQ').oninput=function(){n=40;draw()};$('#appSo').onchange=function(){n=40;draw()};$('#appMore').onclick=function(){n+=40;draw()};draw();
-  $$('#appDays .vr').forEach(function(v){v.onclick=function(){n=40;$('#appQ').value=v.dataset.d;$('#appSo').value='top';draw();$('#appTbl').scrollIntoView({behavior:'smooth',block:'center'})}});
 }
 
 /* ---------- youtube ---------- */
@@ -894,7 +854,6 @@ function start(){
   $$('nav.tabs button').forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
   $('#ovYt').onclick=function(e){var c=e.target.closest('[data-ch]');if(!c)return;openList(c.dataset.ch,'')};
   $('#ovNl').onclick=function(e){var c=e.target.closest('[data-nl]');if(!c)return;OV.nl=OV.nl===c.dataset.nl?'':c.dataset.nl;renderOv();var t=$('#ovNlInline');if(OV.nl)t.scrollIntoView({behavior:'smooth',block:'start'})};
-  $('#ovApp').onclick=function(e){var c=e.target.closest('[data-app]');if(!c)return;OV.app=OV.app===c.dataset.app?'':c.dataset.app;renderOvApp();if(OV.app)$('#ovAppInline').scrollIntoView({behavior:'smooth',block:'start'})};
   $('#nlCmp').onclick=function(e){var c=e.target.closest('[data-nl]');if(c)openNl(c.dataset.nl)};
   $('#ovBars').onclick=function(e){var b=e.target.closest('[data-go]');if(b){var p=b.dataset.go.split('|');openList(p[0],p.slice(1).join('|'))}};
   var homeGo=function(){var ch=$('#ySelCh').value,gr=$('#ySelGr').value,pr=$('#ySelPr').value,vis=$('#ySelVis').value;S.home=ch;if(ch||gr){openList(ch||gr.split('|')[0],gr?gr.split('|').slice(1).join('|'):'',pr,vis)}else{S.pr=pr;S.vis=vis;renderYtHome()}};
