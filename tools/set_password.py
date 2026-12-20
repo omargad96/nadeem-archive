@@ -30,7 +30,8 @@ if 'GATE_HASH' not in s:
 
 if len(sys.argv) > 1:
     h = hashlib.sha256(('eshaar:' + sys.argv[1]).encode()).hexdigest()
-    s = open(p).read().replace('__GATE_HASH__', h)
+    import re
+    s = re.sub(r"GATE_HASH='(?:__GATE_HASH__|[a-f0-9]{64})'", "GATE_HASH='%s'" % h, open(p).read())
     open(p, 'w').write(s)
     print('password set')
 else:
