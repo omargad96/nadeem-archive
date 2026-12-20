@@ -380,8 +380,8 @@ body.dark mark{background:#5c4513;color:#fde68a}
       <div><div class="org">الريادة الاجتماعية</div><h1>لوحة الأرشفة</h1></div>
       <div class="tools">
         <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="ابحث في كل الفيديوهات والنشرات: عنوان، مقدّم، برنامج" autocomplete="off"></label>
-        <select class="sel hsel" id="hCh" aria-label="القناة"><option value="">كل القنوات والنشرات</option><option value="m">منصت</option><option value="h">المحصّل</option><option value="n">نمير</option><option value="d">نديم</option><option value="nl">النشرات البريدية</option></select>
         <select class="sel hsel" id="hGr" aria-label="المجموعة"></select>
+        <select class="sel hsel" id="hPr" aria-label="المقدّم"></select>
         <button class="ib" id="darkBtn" title="الوضع الداكن" aria-label="الوضع الداكن">◐</button>
       </div>
     </div>
@@ -395,7 +395,7 @@ body.dark mark{background:#5c4513;color:#fde68a}
 <div class="sres" id="sres"><div class="box"><div class="in" id="sin"></div></div></div>
 <main class="wrap" id="app" hidden>
 <section class="tab on" id="t-ov">
-    <div class="ct" style="margin-top:22px"><h3>قنوات يوتيوب</h3><span class="hint">اضغط على القناة لفتح حلقاتها</span></div>
+    <div class="ct" style="margin-top:22px"><h3>قنوات يوتيوب</h3><span class="hint">اضغط على القناة لتفتح صفحتها ومجموعاتها</span></div>
   <div class="grid g4" id="ovYt"></div>
   <div id="ovYtInline" class="mt"></div>
   <div class="ct" style="margin-top:22px"><h3>النشرات البريدية</h3><span class="hint">اضغط على النشرة لفتح تفاصيلها</span></div>
@@ -406,7 +406,6 @@ body.dark mark{background:#5c4513;color:#fde68a}
 </section>
 <section class="tab" id="t-yt">
  <div id="ytHome">
-  <div class="card"><div class="frow"><span class="fl">بحث</span><div class="inl" style="flex:1"><input id="ytHomeQ" type="search" placeholder="ابحث عن فيديو بالاسم في كل القنوات" autocomplete="off"></div></div></div>
   <div class="card"><div class="ct"><h3>اختر القناة</h3><span class="hint">ثم اختر المجموعة لتفتح فيديوهاتها</span></div><div class="grid g4" id="ytChs"></div></div>
   <div class="card mt"><div class="ct"><h3 id="ytGrH">المجموعات</h3><span class="hint">اضغط على أي مجموعة لفتح فيديوهاتها</span></div><div class="ggrid" id="ytGroups"></div></div>
  </div>
@@ -572,13 +571,13 @@ function updateCounts(){
 }
 
 /* ---------- global search ---------- */
-var SQ={q:'',f:'all',gr:'',n:60};
+var SQ={q:'',f:'all',gr:'',pr:'',n:60};
 function toks(q){return norm(q).split(' ').filter(Boolean)}
 function runSearch(){
   var t=toks(SQ.q);
   var box=$('#sres'),in_=$('#sin');
-  if(!t.length&&!SQ.f&&!SQ.gr){box.classList.remove('on');return}
-  var res=IDX.filter(function(it){return t.every(function(x){return it.h.indexOf(x)>-1})&&(!SQ.gr||(it.k==='v'&&it.ch+'|'+it.sub===SQ.gr))});
+  if(!t.length&&!SQ.f&&!SQ.gr&&!SQ.pr){box.classList.remove('on');return}
+  var res=IDX.filter(function(it){if(!t.every(function(x){return it.h.indexOf(x)>-1}))return false;if(it.k!=='v')return !SQ.gr&&!SQ.pr;return (!SQ.gr||it.ch+'|'+it.sub===SQ.gr)&&(!SQ.pr||it.pr===SQ.pr)});
   var cnt={all:res.length,m:0,h:0,n:0,d:0,nl:0};
   res.forEach(function(it){if(it.k==='v')cnt[it.ch]++;else cnt.nl++});
   var cur=res.filter(function(it){return SQ.f==='all'||(SQ.f==='nl'?it.k==='n':(it.k==='v'&&it.ch===SQ.f))});
@@ -660,7 +659,7 @@ function renderOv(){
   var nlOpen=function(L){return sum(L.filter(function(x){return x[5]!=null&&x[6]!=null}),function(x){return Math.round(x[5]*x[6])})};
   $('#ovYt').innerHTML=CHK.map(function(k){
     var l=VID.filter(function(v){return v.ch===k});
-    return '<div class="card oc platcard'+(OV.ch===k?' on':'')+'" style="--pc:'+COL[k]+'" data-ch="'+k+'"><h3 style="margin:0;font-size:18px">'+CH[k]+'</h3><div class="pc-total n" style="font-size:26px;font-weight:700">'+fmt(l.length)+' <small style="font-size:13px;font-weight:500;color:var(--muted)">فيديو</small></div><div class="pc-acc n">'+fmt(sum(l,function(v){return v.v}))+' مشاهدة</div><div class="go">'+(OV.ch===k?'إخفاء الحلقات ←':'افتح الحلقات ←')+'</div></div>';
+    return '<div class="card oc platcard'+(OV.ch===k?' on':'')+'" style="--pc:'+COL[k]+'" data-ch="'+k+'"><h3 style="margin:0;font-size:18px">'+CH[k]+'</h3><div class="pc-total n" style="font-size:26px;font-weight:700">'+fmt(l.length)+' <small style="font-size:13px;font-weight:500;color:var(--muted)">فيديو</small></div><div class="pc-acc n">'+fmt(sum(l,function(v){return v.v}))+' مشاهدة</div><div class="go">'+'افتح الحلقات ←'+'</div></div>';
   }).join('');
   $('#ovNl').innerHTML=
    '<div class="card oc nl'+(OV.nl==='h'?' on':'')+'" style="--nc:'+COL.h+'" data-nl="h"><h3>المحصّل</h3><div class="aud">عدد الرسائل <b class="n">'+fmt(h)+'</b></div><div class="pc-total n" style="font-size:24px;font-weight:700;margin-top:6px">'+fmt(nlOpen(DB.nl.h.camp))+'</div><div class="note">مجموع مرات الفتح</div><div class="go">'+(OV.nl==='h'?'إخفاء ←':'افتح ←')+'</div></div>'
@@ -727,7 +726,6 @@ function opts(sel,items,cur,allLabel){
 function renderYtList(){
   var sc=scope();
   $('#fCh').innerHTML=['',].concat(CHK).map(function(k){return '<button class="chip'+(S.ch===k?' on':'')+'" data-c="'+k+'">'+(k?CH[k]:'كل القنوات')+'</button>'}).join('');
-  $('#fCh').parentNode.style.display=S.lock?'none':'';
   var gm={};sc.length;VID.filter(function(v){return !S.ch||v.ch===S.ch}).forEach(function(v){var k=v.ch+'|'+v.gr;gm[k]=(gm[k]||0)+1});
   opts($('#fGr'),Object.keys(gm).sort(function(a,b){return gm[b]-gm[a]}).map(function(k){return [k,(S.ch?'':CH[k.split('|')[0]]+' — ')+k.split('|').slice(1).join('|')+' ('+gm[k]+')']}),S.gr,'كل المجموعات');
   var pm={};sc.forEach(function(v){if(v.p&&v.p!=='غير مذكور'&&v.p!=='غير محدد')pm[v.p]=(pm[v.p]||0)+1});
@@ -851,30 +849,31 @@ function start(){
   if(DB.issues){['thulth','ishaar'].forEach(function(k){if(DB.issues[k])setIssues(k,DB.issues[k])})}
   /* events */
   $$('nav.tabs button').forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
-  $('#ovYt').onclick=function(e){var c=e.target.closest('[data-ch]');if(!c)return;OV.ch=OV.ch===c.dataset.ch?'':c.dataset.ch;renderOv();var t=$('#ovYtInline');if(OV.ch)t.scrollIntoView({behavior:'smooth',block:'start'})};
+  $('#ovYt').onclick=function(e){var c=e.target.closest('[data-ch]');if(!c)return;openList(c.dataset.ch,'')};
   $('#ovNl').onclick=function(e){var c=e.target.closest('[data-nl]');if(!c)return;OV.nl=OV.nl===c.dataset.nl?'':c.dataset.nl;renderOv();var t=$('#ovNlInline');if(OV.nl)t.scrollIntoView({behavior:'smooth',block:'start'})};
   $('#nlCmp').onclick=function(e){var c=e.target.closest('[data-nl]');if(c)openNl(c.dataset.nl)};
   $('#ovBars').onclick=function(e){var b=e.target.closest('[data-go]');if(b){var p=b.dataset.go.split('|');openList(p[0],p.slice(1).join('|'))}};
   $('#ytChs').onclick=function(e){var b=e.target.closest('[data-h]');if(b){S.home=b.dataset.h;renderYtHome()}};
   $('#ytGroups').onclick=function(e){var b=e.target.closest('[data-g]');if(b)openList(S.home,b.dataset.g)};
   $('#ytBack').onclick=function(){$('#ytList').hidden=true;$('#ytHome').hidden=false;if(S.ch)S.home=S.ch;renderYtHome()};
-  $('#fCh').onclick=function(e){var b=e.target.closest('[data-c]');if(b){S.ch=b.dataset.c;S.gr='';S.pr='';S.vis='';S.n=50;renderYtList()}};
+  $('#fCh').onclick=function(e){var b=e.target.closest('[data-c]');if(b){S.ch=b.dataset.c;S.gr='';S.pr='';S.vis='';S.yr='';S.q='';$('#ytQ').value='';S.n=50;renderYtList()}};
   $('#fVis').onclick=function(e){var b=e.target.closest('[data-v]');if(b){S.vis=b.dataset.v;S.n=50;renderYtList()}};
   $('#fGr').onchange=function(){S.gr=this.value;if(S.gr)S.ch=S.gr.split('|')[0];S.pr='';S.n=50;renderYtList()};
   $('#fPr').onchange=function(){S.pr=this.value;S.n=50;renderYtList()};
   $('#fYr').onchange=function(){S.yr=this.value;S.n=50;renderYtList()};
   $('#fSo').onchange=function(){S.so=this.value;renderYtList()};
   $('#ytQ').oninput=function(){S.q=this.value;S.n=50;renderYtList()};
-  $('#ytHomeQ').oninput=function(){var v=this.value;if(!v.trim())return;this.value='';openList('','');S.q=v;var y=$('#ytQ');y.value=v;renderYtList();y.focus();y.setSelectionRange(v.length,v.length)};
-  $('#ytMore').onclick=function(){S.n+=50;renderYtList()};
+    $('#ytMore').onclick=function(){S.n+=50;renderYtList()};
   $('#ytReset').onclick=function(){openList(S.ch,S.gr?S.gr.split('|').slice(1).join('|'):'')};
   var tm;$('#q').addEventListener('input',function(){clearTimeout(tm);var v=this.value;tm=setTimeout(function(){SQ.q=v;SQ.n=60;runSearch()},120)});
   $('#q').addEventListener('focus',function(){if(this.value.trim()){SQ.q=this.value;runSearch()}});
-  var fillGr=function(){var ch=$('#hCh').value,g={};VID.forEach(function(v){if(ch==='nl'||(ch&&v.ch!==ch))return;var k=v.ch+'|'+v.gr;g[k]=(g[k]||0)+1});
-    $('#hGr').innerHTML='<option value="">كل المجموعات</option>'+Object.keys(g).sort(function(a,b){return g[b]-g[a]}).map(function(k){return '<option value="'+esc(k)+'">'+(ch?'':CH[k.split('|')[0]]+' — ')+esc(k.split('|').slice(1).join('|'))+' ('+g[k]+')</option>'}).join('');$('#hGr').disabled=ch==='nl';$('#hGr').style.display=ch==='nl'?'none':''};
+  var prs={};VID.forEach(function(v){if(v.p&&v.p!=='غير مذكور'&&v.p!=='غير محدد')prs[v.p]=(prs[v.p]||0)+1});
+  $('#hPr').innerHTML='<option value="">كل المقدّمين</option>'+Object.keys(prs).sort(function(a,b){return prs[b]-prs[a]||a.localeCompare(b,'ar')}).map(function(k){return '<option value="'+esc(k)+'">'+esc(k)+' ('+prs[k]+')</option>'}).join('');
+  var fillGr=function(){var g={};VID.forEach(function(v){if(SQ.pr&&v.p!==SQ.pr)return;var k=v.ch+'|'+v.gr;g[k]=(g[k]||0)+1});
+    $('#hGr').innerHTML='<option value="">كل المجموعات</option>'+CHK.map(function(c){var ks=Object.keys(g).filter(function(k){return k.indexOf(c+'|')===0}).sort(function(a,b){return g[b]-g[a]});return ks.length?'<optgroup label="'+CH[c]+'">'+ks.map(function(k){return '<option value="'+esc(k)+'">'+esc(k.split('|').slice(1).join('|'))+' ('+g[k]+')</option>'}).join('')+'</optgroup>':''}).join('')};
   fillGr();
-  $('#hCh').onchange=function(){SQ.f=this.value;SQ.gr='';fillGr();SQ.n=60;runSearch()};
   $('#hGr').onchange=function(){SQ.gr=this.value;SQ.n=60;runSearch()};
+  $('#hPr').onchange=function(){SQ.pr=this.value;if(SQ.gr&&SQ.pr){var v=VID.filter(function(v){return v.ch+'|'+v.gr===SQ.gr})[0];if(!v||v.p!==SQ.pr){SQ.gr='';fillGr()}}else fillGr();SQ.n=60;runSearch()};
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSearch();if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='SELECT'){e.preventDefault();$('#q').focus()}});
   document.addEventListener('click',function(e){if(!e.target.closest('#sres')&&!e.target.closest('.search'))closeSearch()});
   $('#darkBtn').onclick=function(){document.body.classList.toggle('dark');try{localStorage.setItem('arch-dark',document.body.classList.contains('dark')?'1':'0')}catch(e){}};
