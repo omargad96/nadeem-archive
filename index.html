@@ -355,6 +355,7 @@ body.dark mark{background:#5c4513;color:#fde68a}
 .slot p{margin:4px 0;color:var(--ink2);font-size:14px}
 .slot code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:12.5px;direction:ltr;unicode-bidi:isolate;display:inline-block}
 .slot input[type=file]{margin-top:8px}
+#msT a{color:inherit;text-decoration:none}#msT a:hover{color:var(--brand);text-decoration:underline}
 .gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;place-items:center;padding:20px}
 .gate.on{display:grid}
 .gate .gb{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:26px;max-width:380px;width:100%;text-align:center}
@@ -387,6 +388,7 @@ body.dark mark{background:#5c4513;color:#fde68a}
       <button role="tab" data-tab="ov" aria-selected="true">نظرة عامة</button>
       <button role="tab" data-tab="yt" aria-selected="false">يوتيوب <span class="c" id="cYt"></span></button>
       <button role="tab" data-tab="nl" aria-selected="false">النشرات البريدية <span class="c" id="cNl"></span></button>
+      <button role="tab" data-tab="ms" aria-selected="false">الرسائل <span class="c" id="cMs"></span></button>
     </nav>
   </div>
 </header>
@@ -401,6 +403,13 @@ body.dark mark{background:#5c4513;color:#fde68a}
   <div id="ovNlInline" class="mt"></div>
   <div class="grid g2 mt" id="ovBars"></div>
   <div class="card mt"><div class="ct"><h3>ما نُشر على يوتيوب كل سنة</h3><span class="hint">عدد الفيديوهات حسب تاريخ النشر</span></div><div id="ovYears"></div></div>
+</section>
+<section class="tab" id="t-ms">
+  <div class="card filters mt"><div class="ct" style="margin-bottom:4px"><h3>رسائل البرامج</h3><span class="hint" id="msN"></span></div>
+    <div class="frow"><span class="fl">بحث</span><div class="inl" style="flex:1"><input id="msQ" type="search" placeholder="ابحث في عناوين الرسائل" autocomplete="off"></div></div>
+    <div class="frow"><span class="fl">البرنامج</span><select class="sel" id="msP" aria-label="البرنامج"></select><button class="reset" id="msR">مسح الفلاتر</button></div>
+  </div>
+  <div class="card mt"><div class="tbl" id="msT"></div><button class="more" id="msM">اعرض المزيد</button></div>
 </section>
 <section class="tab" id="t-yt">
  <div id="ytHome">
@@ -564,6 +573,8 @@ function buildIndex(){
   ['thulth','ishaar'].forEach(function(k){var nk=k==='thulth'?'t':'i';(ISS[k]||[]).forEach(function(c){IDX.push({k:'n',ch:nk,nl:nk,tag:'نشرة '+NLN[nk],title:c.t,sub:'',d:c.d,url:c.u,o:c.o,c:c.c,rec:c.rec,h:norm(c.t+' نشره '+NLN[nk]+' نشرات'),tn:norm(c.t)})})});
 }
 function updateCounts(){
+  (DB.msg||[]).forEach(function(x){IDX.push({k:'g',ch:'g',tag:'رسالة',title:x[1],sub:x[0],d:'',url:x[2],h:norm(x[1]+' '+x[0]+' رسالة رسائل'),tn:norm(x[1])})});
+  $('#cMs').textContent=fmt((DB.msg||[]).length);fillMsgs();
   $('#cYt').textContent=fmt(VID.length);
   $('#cNl').textContent=String(['h','t','i'].filter(function(k){return DB.nl[k]&&DB.nl[k].camp&&DB.nl[k].camp.length}).length);
 }
@@ -576,15 +587,15 @@ function runSearch(){
   var box=$('#sres'),in_=$('#sin');
   if(!t.length&&!SQ.f&&!SQ.gr&&!SQ.pr){box.classList.remove('on');return}
   var res=IDX.filter(function(it){if(!t.every(function(x){return it.h.indexOf(x)>-1}))return false;if(it.k!=='v')return !SQ.gr&&!SQ.pr;return (!SQ.gr||it.ch+'|'+it.sub===SQ.gr)&&(!SQ.pr||it.pr===SQ.pr)});
-  var cnt={all:res.length,m:0,h:0,n:0,d:0,nl:0};
-  res.forEach(function(it){if(it.k==='v')cnt[it.ch]++;else cnt.nl++});
-  var cur=res.filter(function(it){return SQ.f==='all'||(SQ.f==='nl'?it.k==='n':(it.k==='v'&&it.ch===SQ.f))});
+  var cnt={all:res.length,m:0,h:0,n:0,d:0,nl:0,g:0};
+  res.forEach(function(it){if(it.k==='v')cnt[it.ch]++;else if(it.k==='g')cnt.g++;else cnt.nl++});
+  var cur=res.filter(function(it){return SQ.f==='all'||(SQ.f==='nl'?it.k==='n':SQ.f==='g'?it.k==='g':(it.k==='v'&&it.ch===SQ.f))});
   cur.sort(function(a,b){
     var ta=t.every(function(x){return a.tn.indexOf(x)>-1})?1:0,tb=t.every(function(x){return b.tn.indexOf(x)>-1})?1:0;
     if(ta!==tb)return tb-ta;
     return (b.views||0)-(a.views||0)||(b.d||'').localeCompare(a.d||'');
   });
-  var chips=[['all','الكل'],['m','منصت'],['h','المحصل'],['n','نمير'],['d','نديم'],['nl','النشرات']].map(function(c){
+  var chips=[['all','الكل'],['m','منصت'],['h','المحصل'],['n','نمير'],['d','نديم'],['nl','النشرات'],['g','الرسائل']].map(function(c){
     return '<button class="chip'+(SQ.f===c[0]?' on':'')+'" data-f="'+c[0]+'">'+c[1]+' <span class="n">'+fmt(cnt[c[0]])+'</span></button>';
   }).join('');
   var rows=cur.slice(0,SQ.n).map(function(it,i){return srow(it,i+1,t)}).join('');
@@ -606,7 +617,7 @@ function srow(it,i,t){
   if(it.d)meta+='<span class="n">'+esc(it.d)+'</span>';
   if(it.dur)meta+='<span class="n">'+fmt(Math.round(it.dur))+' د</span>';
   if(it.vis&&it.vis!=='عام')meta+='<span class="pill p-mute">'+esc(it.vis)+'</span>';
-  var right=it.k==='v'?'<b class="n">'+fmt(it.views)+'</b><span>مشاهدة</span>':'<b class="n">'+pct(it.o)+'</b><span>فتح'+(it.c!=null?' · نقر '+pct(it.c,2):'')+'</span>';
+  var right=it.k==='g'?'<span>رسالة</span>':it.k==='v'?'<b class="n">'+fmt(it.views)+'</b><span>مشاهدة</span>':'<b class="n">'+pct(it.o)+'</b><span>فتح'+(it.c!=null?' · نقر '+pct(it.c,2):'')+'</span>';
   return '<div class="vr"><div class="vi n">'+i+'</div><div><div class="vt">'+title+'</div><div class="vm">'+meta+'</div></div><div class="vv">'+right+'</div></div>';
 }
 
@@ -641,6 +652,22 @@ function cols(items,o){
   return '<div class="cols'+(o.wide?' wide':'')+'">'+items.map(function(x){
     return '<div class="col" title="'+esc(x.l+': '+x.t)+'"><div class="cv n">'+x.t+'</div><div class="cb" style="height:'+Math.max(2,x.v/mx*130)+'px;background:'+(x.c||'var(--brand)')+'"></div><div class="cl n">'+x.l+'</div></div>';
   }).join('')+'</div>';
+}
+function fillMsgs(){
+  var L=(DB.msg||[]);if(!L.length)return;
+  var pc={},ps=[];L.forEach(function(x){if(!pc[x[0]]){pc[x[0]]=0;ps.push(x[0])}pc[x[0]]++});
+  $('#msP').innerHTML='<option value="">كل البرامج ('+fmt(L.length)+')</option>'+ps.map(function(p){return '<option value="'+esc(p)+'">'+esc(p)+' ('+fmt(pc[p])+')</option>'}).join('');
+  var n=100;
+  var draw=function(){
+    var tk=toks($('#msQ').value),p=$('#msP').value;
+    var l=L.filter(function(x){return (!p||x[0]===p)&&tk.every(function(t){return norm(x[1]+' '+x[0]).indexOf(t)>-1})});
+    $('#msN').textContent=fmt(l.length)+' رسالة';
+    $('#msT').innerHTML='<table><thead><tr><th>#</th><th>البرنامج</th><th>الرسالة</th></tr></thead><tbody>'+l.slice(0,n).map(function(x,i){return '<tr><td class="n sm">'+fmt(i+1)+'</td><td class="sm">'+hl(x[0],tk)+'</td><td class="t"><a href="'+esc(x[2])+'" target="_blank" rel="noopener">'+hl(x[1],tk)+'</a></td></tr>'}).join('')+'</tbody></table>';
+    $('#msM').style.display=l.length>n?'block':'none';
+  };
+  $('#msQ').oninput=function(){n=100;draw()};$('#msP').onchange=function(){n=100;draw()};
+  $('#msR').onclick=function(){$('#msQ').value='';$('#msP').value='';n=100;draw()};
+  $('#msM').onclick=function(){n+=100;draw()};draw();
 }
 function go(tab){
   $$('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===tab?'true':'false')});
